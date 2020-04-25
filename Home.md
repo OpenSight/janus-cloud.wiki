@@ -11,6 +11,6 @@ Plugins documents
 
 [[VideoRoom plugin documentation]] - a plugin to set up the videoconferencing SFU cluster
 
-[videocall document]() - a plugin to set up the video call (VOIP) media-server cluster
+[[VideoCall plugin documentation]] - a plugin to set up the video call (VOIP) media-server cluster
 
 [p2pcall document]() - a plugin to implement video call in the p2p mode
