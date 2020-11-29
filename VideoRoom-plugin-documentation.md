@@ -39,6 +39,19 @@ finally, Janus-proxy distribute all the publishers among the backend Janus serve
 
 # Feature details
 
+In this chaper, some interesting features of this Videoroom plugin would be described below, about What, Why, How.
+
+## room db
+
+as for Janus-gateway videoroom plugin, the room configuration is stored by a config file which is suitables for the case of tens of rooms. But Janus-cloud is designed for the cluster application, which need to deal with thousands of the video-conferencing rooms, including rapidly creation and deletion. So the database approach is chosen as the room persistence solution by Janus-cloud. As so far, VideoRoom plugin of Janus-cloud supports memory DB to store the room config info, and is going to support redis DB in the near future.
+
+## room auto destroy
+
+For the original Janus-gateway videroom plugin, the room can only be destroyed dynamically by API so that the client must call the room-destroy API by manual to free the room's resources . But for the Internet environment, clients may disappear at anytime, which may result into the leak of the room resources. To solve this problem, Janus-cloud's videoroom plugins supports the room auto-destroy feature. When a room is idle for a specific time, this room would be destroyed automatically and the related resources would be reclaimed by system. This feature can ease the room management for client system effectly, and prevent from long-running resource leak.
+
+## backend sweeper
+
+
 # Admin API
 
 Besides the business API which is kept the same with janus-gateway (by WebSockets), the videoroom plugin also provides a set of RESTful APIs for efficient administration, by HTTP. The user's backend service can make use of them to convinently manage the videoroom plugin of janus-proxy, as well as the user's frontend client(like browser) make use of the business API for the normal funciton. 
