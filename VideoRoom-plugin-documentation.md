@@ -1,4 +1,4 @@
-This is a plugin implementing a videoconferencing SFU (Selective Forwarding Unit) cluster of the Janus server. It tries to keep almost the same API with the videoroom plugin of Janus-gateway server, and scale it out by distributing different publishers to different backend Janus server, to make Janus-proxy can support mduore publishers in one videoconferencing room than the single Janus server. 
+This is a plugin implementing a videoconferencing SFU (Selective Forwarding Unit) cluster of the Janus server. It tries to keep almost the same API with the videoroom plugin of Janus-gateway server, and scale it out by distributing different publishers to different backend Janus server, to make Janus-proxy can support more publishers in one videoconferencing room than the single Janus server. 
 
 # Principle & Topology
 
@@ -33,7 +33,7 @@ Media |                |             |        |             |               | Me
 
 ```
 
-Alice(from browser) make the WS connction with janus-proxy, attaches a videoroom handle and join a room as a publisher, Janus-proxy select one of the backend Janus server (e.g. JanusA) according to its selection algorithm, then attach a new handle, create an exclusive video room and join into this room as the only publisher on behave of Alice.So Alice make the peerconnection with JanusA and send his media to it. Bob joins later, so does for him by Janus-proxy except select JanusB as his backend server. So Bob make the peerconnection with JanusB and send his media to it. When Alice is aware of Bob's attendance, he attaches a new handle with Janus-proxy and join as a subscriber to Bob, Janux-proxy attaches a new handle with the JanusB(Bob's backend server), joins the Bob's room as subscriber on behave of Alice, so that Alice make the peerconnection with JanusB and receive Bob's media from it. So does for Bob.
+Alice(from browser) make the WS connction with janus-proxy, attaches a videoroom handle and join the room as a publisher, Janus-proxy select one of the backend Janus server (e.g. JanusA) to make the connection, according to its selection algorithm, then attach a new videoroom handle, create an exclusive room and join to this room as the only publisher on behave of Alice.So Alice makes the peerconnection with JanusA and send his media to it. Bob joins later, so does for him by Janus-proxy except select JanusB as his backend server. So Bob makes the peerconnection with JanusB and send his media to it. When Alice is aware of Bob's attendance, he attaches a new handle with Janus-proxy and join as a subscriber to Bob, then Janux-proxy attaches a new handle with the JanusB(Bob's backend server), join to the Bob's room as a subscriber on behave of Alice, so that Alice makes the peerconnection with JanusB and receive Bob's media on it. So does for Bob.
 
 Finally, Janus-proxy distribute all the publishers among the backend Janus server and balance the media traffic load, so that the Janus server can be scale out.
 
@@ -50,6 +50,23 @@ As for Janus-gateway videoroom plugin, the room configuration is stored by a con
 For the original Janus-gateway videroom plugin, the room can only be destroyed dynamically by API so that the client must call the room-destroy API by manual to free the room's resources . But for the Internet environment, clients may disappear at anytime, which may result into the leak of the room resources. To solve this problem, Janus-cloud's videoroom plugins supports the room auto-destroy feature. When a room is idle for a specific time, this room would be destroyed automatically and the related resources would be reclaimed by system. This feature can ease the room management for client system effectly, and prevent from long-running resource leak.
 
 ## Backend sweeper
+
+## Recording & forwarding
+
+Janus-proxy videroom plugin also support media recording and forwarding just like Janus-gateway, but it does not implement them by it self. Instead, it relay the relevant commands to the backend Janus servers, to delegate these functions to them. So the related parameters, like the recording path, is for the backend server running Janus server, not for the server running Janus-proxy.
+
+# Limitation
+
+In this chaper, some shortages about the Janus-proxy scheme would be listed.
+
+## Switch
+
+
+
+## String ids
+
+In original Janus-gateway, videoroom plugin supports the string ids feature which means the user can specify a string, as well as integer as the room id or paticipant id. But this is feature is not supported by Janus-proxy because it does not make much sense for the common case, in which the integer id is sufficient. And it complicates and obscure the procesing logic to suport both data-types of id. 
+
 
 
 # Admin API
