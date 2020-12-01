@@ -51,9 +51,11 @@ For the original Janus-gateway videroom plugin, the room can only be destroyed d
 
 ## Backend sweeper
 
-## Recording & forwarding
+Because of the original Janus-gateway cannot destroy the idle rooms automatically, Janus-proxy provide the Backend sweeper to avoid the risk of room resource leak. The backend sweeper would check every active backend server at a interval, and destroy the found idle room.
 
-Janus-proxy videroom plugin also support media recording and forwarding just like Janus-gateway, but it does not implement them by it self. Instead, it relay the relevant commands to the backend Janus servers, to delegate these functions to them. So the related parameters, like the recording path, is for the backend server running Janus server, not for the server running Janus-proxy.
+## Recording & forwarding
+ 
+Janus-proxy videroom plugin can support media recording and forwarding just like Janus-gateway, but it does not implement them by it self. Instead, it relays the relevant request to the backend Janus servers, so that these functions are delegated to them. So the related parameters, like the recording path, is for the backend server running Janus-gateway, not for the server running Janus-proxy.
 
 # Limitation
 
@@ -61,6 +63,7 @@ In this chaper, some shortages about the Janus-proxy scheme would be listed.
 
 ## Switch
 
+In original Janus-gateway, videoroom provides a interesting feature called "switch", which means a subscriber can change the feed without re-join the room. This feature can be implemented in Janus-gateway because all the feed streams are processed by the same server. But in case of Janux-proxy, different publishers pushes their stream to different backend server, if a subscriber want to "switch", he must make the peerconnection with the new backend server, so that "switch" make no sense for Janus-proxy.
 
 
 ## String ids
