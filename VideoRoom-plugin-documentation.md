@@ -284,7 +284,6 @@ NO
 
 * Http Method: POST
 * URL Path: /rooms/{room_id}/tokens
-* Request Content type: json
 * Params: 
 
 ```
@@ -292,9 +291,7 @@ NO
 "secret" : "<room secret, mandatory if configured>",
 "action" : "enable|disable|add|remove",
 "room" : <unique numeric ID of the room to update>,
-"allowed" : [
-		// Array of strings (tokens users might pass in "join", only for add|remove)
-]
+"allowed" : <Array of strings (tokens users might pass in "join", only for add|remove), seperated by comma>
 
 ```
 
