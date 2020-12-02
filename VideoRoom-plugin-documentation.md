@@ -39,7 +39,10 @@ Finally, Janus-proxy distribute all the publishers among the backend Janus serve
 
 # API compliance 
 
-ts APIs is compatible with the videoroom plugin of Janus-gateway util v0.10.7(2020-10-30).
+this APIs is compatible with the videoroom plugin of Janus-gateway util v0.10.7(2020-10-30), except for:
+
+* Switch
+* String ID
 
 # Features
 
@@ -114,6 +117,121 @@ No
 
 
 ## Room management
+
+### Get room list
+
+* Http Method: GET
+* URL Path: /plugins/videoroom/rooms
+* Params: 
+
+```
+"admin_key": <string, if admin_key is provided, the private rooms would be list too, default is empty>
+"offset": <integer, the index of the first room returned in the list, default is 0>
+"limit":  <integer, max number of room returned in the list, default is 100>
+```
+
+* Response Content
+
+```
+[
+{   // Room #offset
+    "room" : <unique numeric ID>,
+    "description" : "<Name of the room>",
+    "pin_required" : <true|false, whether a PIN is required to join this room>,
+    "max_publishers" : <how many publishers can actually publish via WebRTC at the same time>,
+    "bitrate" : <bitrate cap that should be forced (via REMB) on all publishers by default>,
+    "bitrate_cap" : <true|false, whether the above cap should act as a limit to dynamic bitrate changes by publishers>,
+    "fir_freq" : <how often a keyframe request is sent via PLI/FIR to active publishers>,
+    "audiocodec" : "<comma separated list of allowed audio codecs>",
+    "videocodec" : "<comma separated list of allowed video codecs>",
+    "record" : <true|false, whether the room is being recorded>,
+    "record_dir" : "<if recording, the path where the .mjr files are being saved>",
+    "lock_record" : <true|false, whether the room recording state can only be changed providing the secret>,
+    "num_participants" : <count of the participants (publishers, active or not; not subscribers)>
+},
+...  //other rooms
+]
+
+```
+
+### Get room info
+
+* Http Method: GET
+* URL Path: /plugins/videoroom/rooms/{room_id}
+* Params: 
+
+```
+NO
+```
+
+* Response Content
+
+```
+{   // Room #offset
+    "room" : <unique numeric ID>,
+    "description" : "<Name of the room>",
+    "pin_required" : <true|false, whether a PIN is required to join this room>,
+    "max_publishers" : <how many publishers can actually publish via WebRTC at the same time>,
+    "bitrate" : <bitrate cap that should be forced (via REMB) on all publishers by default>,
+    "bitrate_cap" : <true|false, whether the above cap should act as a limit to dynamic bitrate changes by publishers>,
+    "fir_freq" : <how often a keyframe request is sent via PLI/FIR to active publishers>,
+    "audiocodec" : "<comma separated list of allowed audio codecs>",
+    "videocodec" : "<comma separated list of allowed video codecs>",
+    "record" : <true|false, whether the room is being recorded>,
+    "record_dir" : "<if recording, the path where the .mjr files are being saved>",
+    "lock_record" : <true|false, whether the room recording state can only be changed providing the secret>,
+    "num_participants" : <count of the participants (publishers, active or not; not subscribers)>
+}
+
+```
+
+### Remove room 
+
+* Http Method: DELETE
+* URL Path: /plugins/videoroom/rooms/{room_id}
+* Params: 
+
+```
+"secret": <string, this room's secret, default is empty.>
+"permanent": <True/False, whether save this change. default is False.>
+```
+
+* Response Content
+
+```
+NO
+```
+
+### Create room 
+
+* Http Method: POST
+* URL Path: /plugins/videoroom/rooms
+* Params: 
+
+```
+"room" : <unique numeric ID, optional, chosen by plugin if missing>,
+"permanent" : <true|false, whether the room should be saved in the config file, default=false>,
+"description" : "<pretty name of the room, optional>",
+"secret" : "<password required to edit/destroy the room, optional>",
+"pin" : "<password required to join the room, optional>",
+"is_private" : <true|false, whether the room should appear in a list request>,
+"allowed" : [ array of string tokens users can use to join this room, optional],
+...  //other room params
+
+```
+
+* Response Content
+
+```
+
+{
+    "videoroom" : "created",
+    "room" : <unique numeric ID>,
+    "permanent" : <true if saved to config file, false if not>
+}
+
+```
+
 
 ## Participant management
 
