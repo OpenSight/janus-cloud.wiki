@@ -37,9 +37,13 @@ Alice(from browser) make the WS connction with janus-proxy, attaches a videoroom
 
 Finally, Janus-proxy distribute all the publishers among the backend Janus server and balance the media traffic load, so that the Janus server can be scale out.
 
+# API compliance 
+
+ts APIs is compatible with the videoroom plugin of Janus-gateway util v0.10.7(2020-10-30).
+
 # Features
 
-In this chaper, some interesting features of this Videoroom plugin would be described below, about What, Why, How.
+In this chaper, some special features of this Videoroom plugin which are different from Janus-gateway would be described below, about What, Why, How.
 
 ## Room DB
 
