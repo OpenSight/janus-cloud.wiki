@@ -235,7 +235,82 @@ NO
 
 ## Participant management
 
+### Get participant list
+
+* Http Method: GET
+* URL Path: /plugins/videoroom/rooms/{room_id}/participants
+* Params: 
+
+```
+No
+```
+
+* Response Content
+
+```
+[
+{   // participant info
+    "id" : <unique numeric ID of the participant>,
+    "display" : "<display name of the participant, if any; optional>",
+    "publisher" : "<true|false, whether user is an active publisher in the room>",
+    "talking" : <true|false, whether user is talking or not (only if audio levels are used)>
+    "backend_server" : <backend server name and url>
+    "backend_room_id" : <backend room id>
+},
+...  //other participant
+]
+
+```
+
+### Remove Participant 
+
+* Http Method: DELETE
+* URL Path: /plugins/videoroom/rooms/{room_id}/participants/{participant_id}
+* Params: 
+
+```
+"secret": <string, this room's secret, default is empty.>
+```
+
+* Response Content
+
+```
+NO
+```
+
+
+
 ## Token management
+
+* Http Method: POST
+* URL Path: /rooms/{room_id}/tokens
+* Request Content type: json
+* Params: 
+
+```
+
+"secret" : "<room secret, mandatory if configured>",
+"action" : "enable|disable|add|remove",
+"room" : <unique numeric ID of the room to update>,
+"allowed" : [
+		// Array of strings (tokens users might pass in "join", only for add|remove)
+]
+
+```
+
+* Response Content
+
+```
+
+{
+    "videoroom" : "success",
+    "room" : <unique numeric ID>,
+    "allowed" : [
+		// Updated, complete, list of allowed tokens (only for enable|add|remove)
+    ]
+}
+
+```
 
 ## Forwarder management
 
