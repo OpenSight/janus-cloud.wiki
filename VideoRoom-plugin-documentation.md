@@ -52,6 +52,22 @@ In this chaper, some special features of this Videoroom plugin which are differe
 
 As for Janus-gateway videoroom plugin, the room configuration is stored by a config file which is suitables for the case of tens of rooms. But Janus-cloud is designed for the cluster application, which need to deal with thousands of the video-conferencing rooms, including rapidly creation and deletion. So the database approach is chosen as the room persistence solution by Janus-cloud. As so far, VideoRoom plugin of Janus-cloud supports memory DB to store the room config info, and is going to support redis DB in the near future.
 
+DB url format which is set in the plugin's configuration file：
+
+For memory db:
+
+```
+memory
+
+```
+
+For Redis, 
+
+```
+redis://{user}:{secret}@{hostname}:{port}/{db_id}
+
+```
+
 ## Room auto-destroy
 
 For the original Janus-gateway videroom plugin, the room can only be destroyed dynamically by API so that the client must call the room-destroy API by manual to free the room's resources . But for the Internet environment, clients may disappear at anytime, which may result into the leak of the room resources. To solve this problem, Janus-cloud's videoroom plugins supports the room auto-destroy feature. When a room is idle for a specific time, this room would be destroyed automatically and the related resources would be reclaimed by system. This feature can ease the room management for client system effectly, and prevent from long-running resource leak.
@@ -311,3 +327,95 @@ NO
 
 ## Forwarder management
 
+### Get forwarder list
+
+* Http Method: GET
+* URL Path: /rooms/{room_id}/rtp_forwarders
+* Params: 
+
+```
+"secret" : "<room secret, mandatory if configured>",
+```
+
+* Response Content
+
+```
+[  // Array of publishers with RTP forwarders
+                {       // Publisher #1
+                        "publisher_id" : <unique numeric ID of publisher #1>,
+                        "rtp_forwarders" : [            // Array of RTP forwarders
+                                {       // RTP forwarder #1
+                                        "audio_stream_id" : <unique numeric ID assigned to this audio RTP forwarder, if any>,
+                                        "video_stream_id" : <unique numeric ID assigned to this video RTP forwarder, if any>,
+                                        "data_stream_id" : <unique numeric ID assigned to this datachannel messages forwarder, if any>
+                                        "ip" : "<IP this forwarder is streaming to>",
+                                        "port" : <port this forwarder is streaming to>,
+                                        "rtcp_port" : <local port this forwarder is using to get RTCP feedback, if any>,
+                                        "ssrc" : <SSRC this forwarder is using, if any>,
+                                        "pt" : <payload type this forwarder is using, if any>,
+                                        "substream" : <video substream this video forwarder is relaying, if any>,
+                                        "srtp" : <true|false, whether the RTP stream is encrypted>
+                                },
+                                ...// Other forwarders for this publisher
+                        ],
+                },
+                ...// Other publishers
+]
+```
+
+### Create forwarders
+
+* Http Method: POST
+* URL Path: /rooms/{room_id}/rtp_forwarders
+* Params: 
+
+```
+"admin_key": <plugin's admin key if lock_rtp_forward is enabled>,
+"room" : <unique numeric ID of the room the publisher is in>,
+"secret" : "<room secret, mandatory if configured>",
+"publisher_id" : <unique numeric ID of the publisher to relay externally>,
+"host" : "<host address to forward the RTP and data packets to>",
+"host_family" : "<ipv4|ipv6, if we need to resolve the host address to an IP; by default, whatever we get>",
+"audio_port" : <port to forward the audio RTP packets to>,
+"audio_ssrc" : <audio SSRC to use to use when streaming; optional>,
+"audio_pt" : <audio payload type to use when streaming; optional>,
+"audio_rtcp_port" : <port to contact to receive audio RTCP feedback from the recipient; optional, and currently unused for audio>,
+"video_port" : <port to forward the video RTP packets to>,
+"video_ssrc" : <video SSRC to use to use when streaming; optional>,
+"video_pt" : <video payload type to use when streaming; optional>,
+"video_rtcp_port" : <port to contact to receive video RTCP feedback from the recipient; optional>,
+"simulcast" : <true|false, set to true if the source is simulcast and you want the forwarder to act as a regular viewer (single stream being forwarded) or false otherwise (substreams forwarded separately); optional, default=false>,
+"video_port_2" : <if simulcasting and forwarding each substream, port to forward the video RTP packets from the second substream/layer to>,
+"video_ssrc_2" : <if simulcasting and forwarding each substream, video SSRC to use to use the second substream/layer; optional>,
+"video_pt_2" : <if simulcasting and forwarding each substream, video payload type to use the second substream/layer; optional>,
+"video_port_3" : <if simulcasting and forwarding each substream, port to forward the video RTP packets from the third substream/layer to>,
+"video_ssrc_3" : <if simulcasting and forwarding each substream, video SSRC to use to use the third substream/layer; optional>,
+"video_pt_3" : <if simulcasting and forwarding each substream, video payload type to use the third substream/layer; optional>,
+"data_port" : <port to forward the datachannel messages to>,
+"srtp_suite" : <length of authentication tag (32 or 80); optional>,
+"srtp_crypto" : "<key to use as crypto (base64 encoded key as in SDES); optional>"
+
+```
+
+
+* Response Content
+
+```
+
+{
+		"host" : "<host this forwarder is streaming to, same as request if not resolved>",
+		"audio" : <audio RTP port, same as request if configured>,
+		"audio_rtcp" : <audio RTCP port, same as request if configured>,
+		"audio_stream_id" : <unique numeric ID assigned to the audio RTP forwarder, if any>,
+		"video" : <video RTP port, same as request if configured>,
+		"video_rtcp" : <video RTCP port, same as request if configured>,
+		"video_stream_id" : <unique numeric ID assigned to the main video RTP forwarder, if any>,
+		"video_2" : <second video port, same as request if configured>,
+		"video_stream_id_2" : <unique numeric ID assigned to the second video RTP forwarder, if any>,
+		"video_3" : <third video port, same as request if configured>,
+		"video_stream_id_3" : <unique numeric ID assigned to the third video RTP forwarder, if any>,
+		"data" : <data port, same as request if configured>,
+		"data_stream_id" : <unique numeric ID assigned to datachannel messages forwarder, if any>
+}
+
+```
