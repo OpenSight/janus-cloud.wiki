@@ -325,9 +325,9 @@ NO
 
 ```
 
-## Forwarder management
+## Rtp forwarder management
 
-### Get forwarder list
+### List rtp forwarder
 
 * Http Method: GET
 * URL Path: /rooms/{room_id}/rtp_forwarders
@@ -363,7 +363,7 @@ NO
 ]
 ```
 
-### Create forwarders
+### Launch rtp forwarders
 
 * Http Method: POST
 * URL Path: /rooms/{room_id}/rtp_forwarders
@@ -371,7 +371,6 @@ NO
 
 ```
 "admin_key": <plugin's admin key if lock_rtp_forward is enabled>,
-"room" : <unique numeric ID of the room the publisher is in>,
 "secret" : "<room secret, mandatory if configured>",
 "publisher_id" : <unique numeric ID of the publisher to relay externally>,
 "host" : "<host address to forward the RTP and data packets to>",
@@ -419,3 +418,24 @@ NO
 }
 
 ```
+
+### Stop rtp forwarders
+
+* Http Method: DELETE
+* URL Path: /rooms/{room_id}/rtp_forwarders
+* Params: 
+
+```
+"admin_key": <plugin's admin key if lock_rtp_forward is enabled>,
+"secret" : "<room secret, mandatory if configured>",
+"publisher_id" : <unique numeric ID of the publisher to relay externally>,
+"stream_id" : <unique numeric ID, same as request>
+```
+
+* Response Content
+
+```
+NO
+```
+
+
