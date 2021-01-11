@@ -78,3 +78,9 @@ In single Janus-proxy mode, thousands of calls can take effects concurrently, bu
 
 
 ```
+
+
+
+# API compliance 
+
+this APIs is compatible with the videoroom plugin of Janus-gateway util v0.10.7(2020-10-30)
