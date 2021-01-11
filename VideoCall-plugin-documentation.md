@@ -1,1 +1,1 @@
-This is a plugin to set up a media server cluster for video call (VOIP), based on Janus-gateway server. 
+This is a plugin to set up a media server cluster for video call (VOIP), based on Janus-gateway server. It keeps the same API with the videocall plugin of the orginal Janus-gateway except that only the websockets transport is supported by Janus-cloud. The video calls are distributed to the backend different Janus-gateway servers by this plugin so that much more video call could be 
