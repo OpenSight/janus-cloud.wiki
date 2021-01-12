@@ -2,7 +2,7 @@ This is a plugin to set up a media server cluster for video call (VOIP), based o
 
 # Principle & Topology
 
-## single janus-proxy mode
+## Single janus-proxy mode
 
 The following diagram shows how the videcall plugin works in single proxy mode
 
@@ -33,12 +33,11 @@ The following diagram shows how the videcall plugin works in single proxy mode
 
 ```
 
-Alice(from browser) make the WS connction with janus-proxy, attaches a videocall handle and register himself. Bob also make the WS connction with janus-proxy, attaches a videocall handle and register himself too. At a moment, Alice make a call to Bob by sending a call request to janus-proxy. Janux-proxy firstly select one of the valid backend Janus server (e.g. JanusA) to deal with this call according its selection algorithm. Before relay the call request, Janux-porxy attach a new videocall handle on behave of Alice and register Alice for this handle. On the other hand, Janus-proxy attach another videocall handle on behave of Bob and register Bob for that handle. After that, Janux-proxy relay the call request to JanusA on behave of Alice, so that Alice makes the peerconnection with JanusA , Bob makes the peerconnection with JanusA, and they change their media through JanusA. 
+Alice(from browser) make the WS connction with janus-proxy, attaches a videocall handle and register himself. Bob also make the WS connction with janus-proxy, attaches a videocall handle and register himself too. At a moment, Alice make a call to Bob by sending a call request to janus-proxy. Janux-proxy firstly select one of the valid backend Janus server (e.g. JanusA) to deal with this call according its selection algorithm. Before relay the call request to JanusA, Janux-porxy attach a new videocall handle for JanusA on behave of Alice and register Alice for this handle. On the other hand, Janus-proxy attach another videocall handle for JanusA on behave of Bob and register Bob for that handle. After that, Janux-proxy relay the call request to JanusA on behave of Alice,  which results in Alice makes the peerconnection with JanusA , Bob makes the peerconnection with JanusA, and they change their media through JanusA at the end.
 
+Janus-proxy can dipatch different video calls to the different backend Janus server, so it has been scaled out.
 
-Finally, Janus-proxy dipatch each video call to the different backend Janus server to scale out.
-
-## multi Janus-proxy mode (In future)
+## Multi Janus-proxy mode (In future)
 
 In single Janus-proxy mode, thousands of calls can take effects concurrently, but how if more calls are required, e.g. millions of calls? The following diagram shows how muliti Janus-proxy mode works.
 
@@ -79,8 +78,36 @@ In single Janus-proxy mode, thousands of calls can take effects concurrently, bu
 
 ```
 
+Alice(from browser) make the WS connction with janus-proxyA, attaches a videocall handle and register himself. Bob make the WS connction with the other janus-proxyB, attaches a videocall handle and register himself. At a moment, Alice makes a call to Bob by sending a call request to janus-proxyA. Janux-proxyA firstly select one of the valid backend Janus server (e.g. JanusA) to deal with this call according its selection algorithm. Before relay the call request to JanusA, Janux-porxy attach a new videocall handle for JanusA on behave of Alice and register Alice for this handle.On the other hand, Janus-proxyA find out Bob has registerd at Janus-proxyB through Redis, so Janus-proxyA invoke Janus-proxyB's RESTful API to instruct it to  attach a videocall handle for JanusA on behave of Bob and register Bob for this handle. After that, Janux-proxy relay the call request to JanusA on behave of Alice, which results in Alice makes the peerconnection with JanusA , Bob makes the peerconnection with JanusA, and they change their media through JanusA in the end. 
 
+
+Different user could register himself on different Janus-proxy (by loadbalance or business), which makes Janus-proxy scalable and processing much more video call.
 
 # API compliance 
 
 this APIs is compatible with the videoroom plugin of Janus-gateway util v0.10.7(2020-10-30)
+
+# Features
+
+This chapter would describe some features of this Videocall plugin, about What, Why, How.
+
+## User DB
+
+Different from Janus-gateway videoroom plugin, user info is stored in memory or a redis DB in Janus-proxy to support the cluster application, which need to deal with millions of user registeration. For this Videocall plugin, Memory DB is used for single proxy mode as well as redis DB is used for multi proxy mode.
+
+DB url format which is set in the plugin's configuration file：
+
+For memory db:
+
+```
+memory
+
+```
+
+For Redis, 
+
+```
+redis://{user}:{secret}@{hostname}:{port}/{db_id}
+
+```
+
