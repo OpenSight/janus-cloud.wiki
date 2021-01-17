@@ -17,7 +17,7 @@ The following diagram shows how the videcall plugin works in single proxy mode
         |                 |                  |
         |                 |WS                |
         |                 |                  |
-        |                 |                  |
+        | PeerConnection  |                  | PeerConnection
         |                 |                  |
         |        +--------+--------+         |
         |        |                 |         |
@@ -93,7 +93,7 @@ This chapter would describe some features of this Videocall plugin, about What, 
 
 ## User DB
 
-Different from Janus-gateway videoroom plugin, user info is stored in memory or a redis DB in Janus-proxy to support the cluster application, which need to deal with millions of user registeration. For this Videocall plugin, Memory DB is used for single proxy mode as well as redis DB is used for multi proxy mode.
+Different from Janus-gateway videocall plugin, user info is stored in memory or a redis DB in Janus-proxy to support the cluster application, which need to deal with millions of user registration. For this Videocall plugin, Memory DB is used for single proxy mode as well as redis DB is used for multi proxy mode.
 
 DB url format which is set in the plugin's configuration file：
 
@@ -111,3 +111,6 @@ redis://{user}:{secret}@{hostname}:{port}/{db_id}
 
 ```
 
+## Username re-registration
+
+for the orginal videocall plugin of Janus-gateway, if one username has been registered for a handle, it cannot be registered for the other handle. But this mechanism cannot work on the real internet environment in which connections often break for various reason. If username re-registration is forbidden, the user must wait for a long time(until the old handle is automatically detached because of session timeout) before he can re-register his username (and wait/make for a call) again. It is absolutely not a good experience for the real-world voip user so that username re-registration is allowed for the videocall plugin of Janus-cloud. In this plugin, username can be registered for any handle at any time even though it has been registered for the other handle in which case the new handle owns this username as well as the orginal handle give it up. This strategy makes the user restore online more quickly even in the unreliable network environment.
