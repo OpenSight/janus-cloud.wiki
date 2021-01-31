@@ -37,7 +37,7 @@ Alice(from browser) make the WS connction with janus-proxy, attaches a videocall
 
 Janus-proxy can dipatch different video calls to the different backend Janus server, so it has been scaled out.
 
-## Multi Janus-proxy mode (In future)
+## Multi Janus-proxy mode 
 
 In single Janus-proxy mode, thousands of calls can take effects concurrently, but how if more calls are required, e.g. millions of calls? The following diagram shows how muliti Janus-proxy mode works.
 
@@ -114,3 +114,39 @@ redis://{user}:{secret}@{hostname}:{port}/{db_id}
 ## Username re-registration
 
 For the orginal videocall plugin of Janus-gateway, if some username has been registered for a handle, it cannot be registered (for the other handle) anymore. But this mechanism cannot work on the real internet environment in which connections often break for various reasons. If username re-registration is forbidden, the user must wait for a long time(until the old handle is automatically detached because of session timeout) before he can re-register his username (and wait/make for a call) again. It is absolutely not a good experience for the real-world voip user so that username re-registration is allowed for the this videocall plugin. In this plugin, username can be registered for any handle at any time even though it has been registered for the other handle in which case the new handle owns this username as well as the orginal handle give it up. This strategy makes the user restore online more quickly even in the unreliable network environment.
+
+## Exists request
+
+In constrast to the original videocall plugin of Janus-gateway, this plugin support a new asynchronous request "exists", which is used to check some username is registered or not. The "list" request is not suitable for the case of massive videocall users which would block the whole database. If the user want to check some username is online, he should use this "exists" request instead of "list".
+
+The `exists` request has to be formatted as follows:
+
+```
+{
+        "request" : "exists",
+        "username" : "<username to check>"
+}
+
+```
+
+If successul, a result would return to indicate the username is registerd or not.
+
+```
+{
+        "videocall" : "event",
+        "result" : {
+                "username" : "<username to check>",
+                "registered": <true|false>
+        }
+}
+
+``` 
+
+# Limitation
+
+In this chaper, some shortages about the this plugin would be listed.
+
+## List
+
+For the "list" request, the plugin need to traverse the whole user database where the db and the proxy would be hang if there are a huge number of registered username. So for the case that redis db is used, only one thousand username at most can be returned. Remember, never use "list" request in the real application.
+
