@@ -93,6 +93,7 @@ In original Janus-gateway, videoroom provides a interesting feature called "swit
 
 In original Janus-gateway, videoroom plugin supports the string ids feature which means the user can specify a string, as well as integer as the room id or paticipant id. But this is feature is not supported by Janus-proxy because it does not make much sense for the common case, in which the integer id is sufficient. And it complicates and obscure the procesing logic to suport both data-types of id. 
 
+Note: The string_ids feature should be set to false in videoroom plugin configuration file of the backend Janus-gateway 
 
 
 # Admin API
